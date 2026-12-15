@@ -1,5 +1,4 @@
 const axios = require('axios');
-const config = require('./config.json');
 
 /**
  * Get the member from the API
@@ -12,33 +11,13 @@ async function getMember(userId) {
         method: 'get',
         headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bot ${config.botToken}`
+            'Authorization': `Bot ${process.env.BOT_TOKEN}`
         }
     };
 
     return axios(data)
         .then(req => req.data)
-        .catch(e => console.log('Une erreur est survenue lors de la récupération du membre :' + e.message))
+        .catch(e => console.log('An error occurred while retrieving the member:' + e.message))
 }
 
-/**
- * Get the guild from the API
- * @param {String} guildId The ID of the guild
- * @returns {Promise<unknown | void>}
- */
-async function getGuild(guildId) {
-    const data = {
-        url: `https://discord.com/api/guilds/${guildId}/preview`,
-        method: 'get',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bot ${config.botToken}`
-        }
-    };
-
-    return axios(data)
-        .then(req => req.data)
-        .catch(e => console.log('Une erreur est survenue lors de la récupération du membre :' + e.message))
-}
-
-module.exports = { getMember, getGuild };
+module.exports = { getMember };

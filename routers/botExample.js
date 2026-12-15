@@ -1,43 +1,68 @@
 const express = require('express');
 const router = express.Router();
-const TopGg = require('@top-gg/sdk');
 const axios = require('axios');
 
-const config = require('../config.json');
+const TopGGWebhook = require('../middlewares/TopGgWebhooks.js');
 const { getMember } = require('../functions.js');
 
-const webhook = new TopGg.Webhook(config.topggToken.bot);
+const config = require('../config.json');
 
-/* All routes here are starting with /botExample from the main.js file */
-router.post('/vote', webhook.listener(async (vote) => {
-    const user = await getMember(vote.user);
-    const bot = await getMember(vote.bot);
+router.post('/botExample', async (req, res) => {
+    try {
+        if (!TopGGWebhook.verify(req, process.env.TOP_GG_EXAMPLE)) {
+            console.error('Invalid Top.gg webhook signature (Example).');
+            return res.sendStatus(401);
+        }
 
-    console.log(`${user?.username} (${vote.user}) vient de voter pour ${bot?.username} !`);
+        const payload = req.body;
 
-    const value = JSON.stringify({
-        embeds: [{
-            author: {
-                name: `Vote ${bot?.username}`,
-                icon_url: `https://cdn.discordapp.com/avatars/${bot?.id}/${bot?.avatar}.png`
-            },
-            color: '8388736',
-            description: `**${user?.username}** (\`${vote.user}\`) vient de voter pour ${bot?.username} !`,
-            thumbnail: {
-                url: `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`
+        if (payload.type === 'webhook.test') {
+            return res.sendStatus(204);
+        }
+
+        if (payload.type !== 'vote.create') {
+            return res.sendStatus(204);
+        }
+
+        const vote = payload.data;
+        const user = vote.user;
+        const bot = vote.project;
+
+        const userId = user.platform_id;
+        const botId = bot.platform_id;
+
+        const discordBot = await getMember(botId);
+
+        console.log(`${user?.name} (${userId}) has just voted for ${discordBot?.username}!`);
+
+        const value = {
+            embeds: [{
+                author: {
+                    name: `Vote ${discordBot?.username}`,
+                    icon_url: `https://cdn.discordapp.com/avatars/${discordBot?.id}/${discordBot?.avatar}.png`
+                },
+                color: 8388736,
+                description: `**${user?.name}** (\`${userId}\`) has just voted for ${discordBot?.username}!`,
+                thumbnail: {
+                    url: user.avatar_url
+                }
+            }]
+        };
+
+        await axios.post(config.discordWebhook, value, {
+            headers: {
+                'Content-Type': 'application/json'
             }
-        }]
-    })
+        });
 
-    axios({
-        url: config.discordWebhook,
-        method: 'post',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        data: value
-    })
-        .catch(e => console.log('Une erreur est survenue lors du post du wekhook :' + e.message));
-}));
+        return res.sendStatus(204);
+    } catch (error) {
+        console.error('An error occurred while processing the Top.gg vote:', error);
+
+        if (!res.headersSent) {
+            return res.sendStatus(500);
+        }
+    }
+});
 
 module.exports = router;

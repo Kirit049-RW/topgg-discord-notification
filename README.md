@@ -1,26 +1,22 @@
 # topgg-discord-notification
-Send a notification on Discord when someone vote on Top.gg
+Send a notification on Discord when someone votes on Top.gg
 
-How to use it ?
+How to use it?
 1. Clone the repository 
 2. Install the packages
-3. Fill the config.json file
-   - API configuration
-   - Discord configuration (webhook & bot token use to retrieve some information)
-   - IPs whitelist to secure the API
-   - top.gg configuration (Authorization)
-4. Fill the Webhook URL and the Authorization on top.gg
-![topgg_example.png](./Images/topgg_example.png)
-5. Start the main.js file
-6. Enjoy
+3. Copy and paste the .env.example file and rename it to .env
+4. Fill the .env file with your discord bot token and the webhook URL
+![topgg_image_1.png](./Images/topgg_image_1.png)
+![topgg_image_2.png](./Images/topgg_image_2.png)
+5. Fill the config.json file
+6. Start the main.js file
+7. Enjoy
 
 ```bash
 git clone
 npm install
 node main.js
 ```
-- In order to secure the API, an ip whitelist is available. You can add your ip in the config.json file.
-- For each bot / guild you want to setup, use a unique top.gg token.
 - On top.gg you can use the send test button to check if the webhook is working.
 
 ### Links
